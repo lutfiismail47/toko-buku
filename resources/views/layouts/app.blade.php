@@ -54,12 +54,25 @@
                     <span>Keranjang</span>
                     <span class="bg-slate-900 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
                 </a>
-                <a href="#" class="hidden lg:inline-block border border-gray-300 hover:bg-gray-50 px-3 py-1.5 font-medium text-gray-700 transition">
-                    Pesanan saya
-                </a>
-                <button type="button" class="bg-rose-600 hover:bg-rose-700 text-white font-medium px-3.5 py-1.5 transition">
-                    Keluar
-                </button>
+
+                @auth
+                    <a href="#" class="hidden lg:inline-block border border-gray-300 hover:bg-gray-50 px-3 py-1.5 font-medium text-gray-700 transition">
+                        Pesanan saya
+                    </a>
+                    <form action="{{ Route::has('logout') ? route('logout') : '#' }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white font-medium px-3.5 py-1.5 transition">
+                            Keluar
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ Route::has('login') ? route('login') : '#' }}" class="border border-gray-300 hover:bg-gray-50 px-3.5 py-1.5 font-medium text-gray-700 transition">
+                        Masuk
+                    </a>
+                    <a href="{{ Route::has('register') ? route('register') : '#' }}" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-3.5 py-1.5 transition">
+                        Daftar
+                    </a>
+                @endauth
             </div>
 
         </div>

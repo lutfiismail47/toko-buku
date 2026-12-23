@@ -3,34 +3,22 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\BookController;
-use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
 
-Route::get("/", [HomeController::class, "index"])->name("home");
-Route::get("/katalog", [BookController::class, "index"])->name("catalog");
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/katalog', [BookController::class, 'index'])->name('catalog');
 
-Route::prefix("admin")
-    ->name("admin.")
-    ->group(function () {
-        // Halaman & proses login admin
-        Route::get("/login", [
-            AdminAuthController::class,
-            "showLoginForm",
-        ])->name("login");
-        Route::post("/login", [AdminAuthController::class, "login"])
-            ->middleware("throttle:5,1")
-            ->name("login.submit");
+// Auth (Login & Logout)
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post')->middleware('guest');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-        // Area khusus admin yang wajib login
-        Route::middleware("admin.auth")->group(function () {
-            Route::post("/logout", [
-                AdminAuthController::class,
-                "logout",
-            ])->name("logout");
+//Daftar 
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register')->middleware('guest');
+Route::post('/register', [AuthController::class, 'register'])->name('register.post')->middleware('guest');
 
-            Route::get("/dashboard", function () {
-                return view("admin.dashboard");
-            })->name("dashboard");
-
-            // Route kelola buku, kategori, pesanan, pelanggan bisa ditaruh di sini
-        });
-    });
+//admin
+Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+});
