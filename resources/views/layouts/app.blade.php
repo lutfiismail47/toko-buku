@@ -35,18 +35,27 @@
                 </nav>
             </div>
 
-            {{-- Search Bar Tengah --}}
-            <form action="{{ route('catalog') }}" method="GET" class="hidden sm:flex flex-1 max-w-md">
-                <input type="text" 
-                       name="search" 
-                       value="{{ request('search') }}"
-                       placeholder="Cari judul atau penulis" 
-                       class="w-full border border-gray-300 border-r-0 px-3.5 py-1.5 text-sm text-gray-800 focus:outline-none focus:border-gray-500">
-                <button type="submit" 
-                        class="border border-gray-300 bg-white hover:bg-gray-100 px-4 py-1.5 text-sm font-medium text-gray-700 transition">
-                    Cari
-                </button>
-            </form>
+            {{-- Search Bar Tengah + Dropdown Live Search --}}
+            <div class="hidden sm:block relative flex-1 max-w-md" id="nav-search-wrapper">
+                <form action="{{ route('catalog') }}" method="GET" class="flex w-full">
+                    <input type="text" 
+                           id="nav-search-input"
+                           name="search" 
+                           value="{{ request('search') }}"
+                           autocomplete="off"
+                           placeholder="Cari judul atau penulis" 
+                           class="w-full border border-gray-300 border-r-0 px-3.5 py-1.5 text-sm text-gray-800 focus:outline-none focus:border-gray-500">
+                    <button type="submit" 
+                            class="border border-gray-300 bg-white hover:bg-gray-100 px-4 py-1.5 text-sm font-medium text-gray-700 transition">
+                        Cari
+                    </button>
+                </form>
+
+                {{-- Kotak Hasil Dropdown --}}
+                <div id="nav-search-dropdown"
+                     class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 shadow-lg z-50 divide-y divide-gray-100 max-h-96 overflow-y-auto">
+                </div>
+            </div>
 
             {{-- Tombol Aksi Kanan --}}
             <div class="flex items-center gap-2.5 text-sm">
@@ -90,5 +99,71 @@
         </div>
     </footer>
 
+    <script src="{{ asset('js/live-search.js') }}"></script>
+
+    {{-- Script Dropdown Live Search Navbar --}}
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const wrapper = document.getElementById('nav-search-wrapper');
+        const input = document.getElementById('nav-search-input');
+        const dropdown = document.getElementById('nav-search-dropdown');
+        if (!input || !dropdown) return;
+
+        let timer = null;
+
+        input.addEventListener('input', () => {
+            clearTimeout(timer);
+            const q = input.value.trim();
+
+            if (q.length < 1) {
+                dropdown.classList.add('hidden');
+                dropdown.innerHTML = '';
+                return;
+            }
+
+            timer = setTimeout(async () => {
+                try {
+                    const res = await fetch(`{{ route('search.suggest') }}?q=${encodeURIComponent(q)}`);
+                    const books = await res.json();
+
+                    if (!books.length) {
+                        dropdown.innerHTML = `<div class="px-4 py-3 text-xs text-gray-500">Tidak ada buku ditemukan untuk "${q}"</div>`;
+                        dropdown.classList.remove('hidden');
+                        return;
+                    }
+
+                    dropdown.innerHTML = books.map(book => `
+                        <a href="${book.url}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 transition">
+                            ${book.cover_url
+                                ? `<img src="${book.cover_url}" alt="${book.title}" class="w-9 h-12 object-cover border border-gray-200 shrink-0">`
+                                : `<div class="w-9 h-12 bg-gray-100 border border-gray-200 flex items-center justify-center text-[9px] text-gray-400 shrink-0">No img</div>`
+                            }
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-semibold text-slate-800 truncate">${book.title}</p>
+                                <p class="text-xs text-gray-500 truncate">${book.author}</p>
+                                <p class="text-xs font-medium text-blue-600 mt-0.5">${book.price_formatted}</p>
+                            </div>
+                        </a>
+                    `).join('') + `
+                        <a href="{{ route('catalog') }}?search=${encodeURIComponent(q)}"
+                           class="block text-center text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-gray-50 py-2.5">
+                            Lihat semua hasil untuk "${q}" &rsaquo;
+                        </a>
+                    `;
+                    dropdown.classList.remove('hidden');
+                } catch (err) {
+                    console.error('Navbar search error:', err);
+                }
+            }, 300);
+        });
+
+        // Tutup dropdown kalau klik di luar search bar
+        document.addEventListener('click', (e) => {
+            if (!wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    });
+    </script>
 </body>
 </html>

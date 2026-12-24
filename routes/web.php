@@ -1,24 +1,68 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use App\Models\Book;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\BookController as AdminBookController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [BookController::class, 'index'])->name('catalog');
+
+// Live Search Dropdown (Navbar)
+Route::get('/search-suggest', function (Request $request) {
+    $q = trim($request->query('q', ''));
+    if ($q === '') {
+        return response()->json([]);
+    }
+
+    $books = Book::query()
+        ->where('title', 'like', "%{$q}%")
+        ->orWhere('author', 'like', "%{$q}%")
+        ->limit(6)
+        ->get(['id', 'title', 'author', 'price', 'cover'])
+        ->map(function ($book) {
+            $coverUrl = null;
+            if ($book->cover) {
+                if (Str::startsWith($book->cover, ['http://', 'https://'])) {
+                    $coverUrl = $book->cover;
+                } elseif (file_exists(public_path($book->cover))) {
+                    $coverUrl = asset($book->cover);
+                } else {
+                    $coverUrl = asset('storage/' . $book->cover);
+                }
+            }
+
+            return [
+                'id' => $book->id,
+                'title' => $book->title,
+                'author' => $book->author,
+                'price_formatted' => 'Rp ' . number_format($book->price, 0, ',', '.'),
+                'cover_url' => $coverUrl,
+                'url' => route('catalog', ['search' => $book->title]),
+            ];
+        });
+
+    return response()->json($books);
+})->name('search.suggest');
 
 // Auth (Login & Logout)
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post')->middleware('guest');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-//Daftar 
+// Daftar 
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register')->middleware('guest');
 Route::post('/register', [AuthController::class, 'register'])->name('register.post')->middleware('guest');
 
-//admin
+// Admin
 Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(function () {
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('books', AdminBookController::class)->except(['show']);
+    Route::resource('categories', AdminCategoryController::class)->except(['show']);
 });
