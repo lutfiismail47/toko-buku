@@ -12,7 +12,7 @@
 
         {{-- SIDEBAR FILTER (KIRI) --}}
         <aside class="lg:col-span-1 bg-white border border-gray-200 p-5">
-            <form action="{{ route('catalog') }}" method="GET" id="filterForm" class="space-y-5">
+            <form action="{{ route('catalog') }}" method="GET" id="filterForm" data-live-search class="space-y-5">
                 
                 {{-- Input Judul / Penulis --}}
                 <div>
@@ -34,7 +34,7 @@
                     </label>
                     <select name="category" 
                             id="category" 
-                            onchange="document.getElementById('filterForm').submit()"
+                            onchange="document.getElementById('filterForm').dispatchEvent(new Event('submit', { cancelable: true }))"
                             class="w-full border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:border-gray-500">
                         <option value="">Semua kategori</option>
                         @foreach($categories as $cat)
@@ -52,7 +52,7 @@
                     </label>
                     <select name="sort" 
                             id="sort" 
-                            onchange="document.getElementById('filterForm').submit()"
+                            onchange="document.getElementById('filterForm').dispatchEvent(new Event('submit', { cancelable: true }))"
                             class="w-full border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:border-gray-500">
                         <option value="latest" {{ request('sort') == 'latest' ? 'selected' : '' }}>Terbaru</option>
                         <option value="price_asc" {{ request('sort') == 'price_asc' ? 'selected' : '' }}>Harga Terendah</option>
@@ -68,7 +68,7 @@
                                name="available" 
                                value="1" 
                                {{ request('available') ? 'checked' : '' }}
-                               onchange="document.getElementById('filterForm').submit()"
+                               onchange="document.getElementById('filterForm').dispatchEvent(new Event('submit', { cancelable: true }))"
                                class="w-4 h-4 border-gray-300 text-gray-800 focus:ring-0">
                         <span>Hanya yang tersedia</span>
                     </label>
@@ -86,7 +86,7 @@
         </aside>
 
         {{-- GRID BUKU (KANAN) --}}
-        <div class="lg:col-span-3 space-y-4">
+        <div id="live-search-results" class="lg:col-span-3 space-y-4">
             <p class="text-xs font-mono text-gray-500">
                 {{ $books->count() }} buku ditemukan
             </p>
