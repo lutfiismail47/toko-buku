@@ -163,8 +163,8 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
-            @foreach($bestSellers as $index => $book)
-                <x-book-card :book="$book" :rank="$index + 1" />
+            @foreach($bestSellers as $book)
+                <x-book-card :book="$book" />
             @endforeach
         </div>
     </section>
