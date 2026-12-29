@@ -59,13 +59,18 @@
 
             {{-- Tombol Aksi Kanan --}}
             <div class="flex items-center gap-2.5 text-sm">
-                <a href="#" class="border border-gray-300 hover:bg-gray-50 px-3 py-1.5 font-medium text-gray-700 flex items-center gap-1.5 transition">
+                @php
+                    $cartCount = auth()->check()
+                        ? \App\Models\CartItem::where('user_id', auth()->id())->sum('qty')
+                        : 0;
+                @endphp
+                <a href="{{ route('cart.index') }}" class="border border-gray-300 hover:bg-gray-50 px-3 py-1.5 font-medium text-gray-700 flex items-center gap-1.5 transition">
                     <span>Keranjang</span>
-                    <span class="bg-slate-900 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    <span class="bg-slate-900 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">{{ $cartCount }}</span>
                 </a>
 
                 @auth
-                    <a href="#" class="hidden lg:inline-block border border-gray-300 hover:bg-gray-50 px-3 py-1.5 font-medium text-gray-700 transition">
+                    <a href="{{ route('orders.index') }}" class="hidden lg:inline-block border border-gray-300 hover:bg-gray-50 px-3 py-1.5 font-medium text-gray-700 transition">
                         Pesanan saya
                     </a>
                     <form action="{{ Route::has('logout') ? route('logout') : '#' }}" method="POST" class="inline">

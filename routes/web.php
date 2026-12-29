@@ -6,14 +6,31 @@ use Illuminate\Support\Str;
 use App\Models\Book;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\OrderController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [BookController::class, 'index'])->name('catalog');
 Route::get('/buku/{book}', [BookController::class, 'show'])->name('books.show');
+
+// Keranjang
+Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+Route::post('/keranjang/tambah/{book}', [CartController::class, 'add'])->name('cart.add');
+Route::patch('/keranjang/update/{book}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/keranjang/hapus/{book}', [CartController::class, 'remove'])->name('cart.remove');
+
+// Checkout & Pesanan Saya
+Route::middleware('auth')->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+    Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');});
 
 // Live Search Dropdown (Navbar)
 Route::get('/search-suggest', function (Request $request) {
