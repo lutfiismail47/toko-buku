@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [BookController::class, 'index'])->name('catalog');
+Route::get('/buku/{book}', [BookController::class, 'show'])->name('books.show');
 
 // Live Search Dropdown (Navbar)
 Route::get('/search-suggest', function (Request $request) {
@@ -44,7 +45,7 @@ Route::get('/search-suggest', function (Request $request) {
                 'author' => $book->author,
                 'price_formatted' => 'Rp ' . number_format($book->price, 0, ',', '.'),
                 'cover_url' => $coverUrl,
-                'url' => route('catalog', ['search' => $book->title]),
+                'url' => route('books.show', $book),
             ];
         });
 

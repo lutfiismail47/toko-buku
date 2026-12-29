@@ -47,4 +47,17 @@ class BookController extends Controller
         $books = $query->get();
         return view('catalog', compact('books', 'categories'));
     }
+
+    public function show(Book $book)
+    {
+        $book->load('category');
+
+        $relatedBooks = Book::with('category')
+            ->where('category_id', $book->category_id)
+            ->where('id', '!=', $book->id)
+            ->limit(4)
+            ->get();
+
+        return view('books.show', compact('book', 'relatedBooks'));
+    }
 }
