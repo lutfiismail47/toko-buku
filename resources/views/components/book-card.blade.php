@@ -1,5 +1,9 @@
 @props(['book', 'rank' => null])
 
+@php
+    $detailUrl = route('books.show', $book['id']);
+@endphp
+
 <div class="flex flex-col group">
     {{-- Nomor Peringkat (Khusus Buku Terlaris) --}}
     @if($rank)
@@ -7,7 +11,7 @@
     @endif
 
     {{-- Cover Buku --}}
-    <a href="#" class="block aspect-[3/4] w-full overflow-hidden border border-gray-200 bg-gray-100 mb-3">
+    <a href="{{ $detailUrl }}" class="block aspect-[3/4] w-full overflow-hidden border border-gray-200 bg-gray-100 mb-3">
         <img src="{{ $book['cover'] }}" 
              alt="{{ $book['title'] }}" 
              class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
@@ -17,7 +21,7 @@
     <div class="flex-1 flex flex-col justify-between space-y-2">
         <div>
             <h3 class="font-bold text-sm text-slate-900 line-clamp-1 group-hover:text-blue-600 transition">
-                <a href="#">{{ $book['title'] }}</a>
+                <a href="{{ $detailUrl }}">{{ $book['title'] }}</a>
             </h3>
             <p class="text-xs text-gray-500 mt-0.5">{{ $book['author'] }}</p>
             <p class="font-bold text-sm text-slate-900 mt-1.5">
@@ -41,4 +45,4 @@
             @endif
         </div>
     </div>
-</div>  
+</div>
