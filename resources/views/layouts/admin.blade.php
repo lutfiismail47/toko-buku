@@ -22,16 +22,18 @@
                        class="block px-3 py-2 border-l-4 transition {{ request()->routeIs('admin.dashboard') ? 'bg-slate-200 border-slate-900 font-semibold text-slate-900' : 'border-transparent text-gray-700 hover:bg-gray-100' }}">
                         Dashboard
                     </a>
-                    <a href="#" class="block px-3 py-2 border-l-4 border-transparent text-gray-700 hover:bg-gray-100 transition">
+                    <a href="{{ route('admin.books.index') }}"
+                       class="block px-3 py-2 border-l-4 transition {{ request()->routeIs('admin.books.*') ? 'bg-slate-200 border-slate-900 font-semibold text-slate-900' : 'border-transparent text-gray-700 hover:bg-gray-100' }}">
                         Buku
                     </a>
-                    <a href="#" class="block px-3 py-2 border-l-4 border-transparent text-gray-700 hover:bg-gray-100 transition">
+                    <a href="{{ route('admin.categories.index') }}"
+                       class="block px-3 py-2 border-l-4 transition {{ request()->routeIs('admin.categories.*') ? 'bg-slate-200 border-slate-900 font-semibold text-slate-900' : 'border-transparent text-gray-700 hover:bg-gray-100' }}">
                         Kategori
                     </a>
-                    <a href="#" class="block px-3 py-2 border-l-4 border-transparent text-gray-700 hover:bg-gray-100 transition">
+                    <a href="{{ route('admin.orders.index') }}" class="block px-3 py-2 border-l-4 border-transparent text-gray-700 hover:bg-gray-100 transition">
                         Pesanan
                     </a>
-                    <a href="#" class="block px-3 py-2 border-l-4 border-transparent text-gray-700 hover:bg-gray-100 transition">
+                    <a href="{{ route('admin.customers.index') }}" class="block px-3 py-2 border-l-4 border-transparent text-gray-700 hover:bg-gray-100 transition">
                         Pelanggan
                     </a>
                 </nav>
@@ -56,5 +58,6 @@
     <footer class="max-w-7xl w-full mx-auto px-4 py-4 border-t border-dashed border-gray-300 text-xs text-gray-500">
         Copyright &copy; 2026
     </footer>
+    <script src="{{ asset('js/live-search.js') }}"></script>
 </body>
 </html>

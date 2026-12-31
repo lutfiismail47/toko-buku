@@ -12,6 +12,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\OrderController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -30,7 +32,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
     Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');});
+    Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
+});
 
 // Live Search Dropdown (Navbar)
 Route::get('/search-suggest', function (Request $request) {
@@ -83,4 +86,10 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('books', AdminBookController::class)->except(['show']);
     Route::resource('categories', AdminCategoryController::class)->except(['show']);
+
+    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
+
+    Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+    Route::patch('/customers/{customer}/toggle-status', [AdminCustomerController::class, 'toggleStatus'])->name('customers.toggleStatus');
 });

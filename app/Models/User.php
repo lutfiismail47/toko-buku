@@ -23,8 +23,13 @@ class User extends Authenticatable
     'phone',
     'role',
     'password',
+    'is_active',
 ];
 
+public function orders()
+{
+    return $this->hasMany(Order::class);
+}
     /**
      * The attributes that should be hidden for serialization.
      *
