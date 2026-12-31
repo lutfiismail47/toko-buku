@@ -26,6 +26,18 @@
 @endphp
 
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    {{-- Notifikasi Sukses / Error --}}
+    @if(session('success'))
+        <div class="mb-5 px-4 py-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
+            {{ session('success') }}
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm">
+            {{ session('error') }}
+        </div>
+    @endif
+
     {{-- Breadcrumb --}}
     <nav class="text-xs font-mono text-gray-500 mb-6 flex flex-wrap items-center gap-1.5">
         <a href="{{ route('catalog') }}" class="text-blue-600 hover:underline">Katalog</a>
@@ -100,8 +112,9 @@
             </dl>
 
             {{-- Baris Jumlah & Tombol Aksi --}}
-            <div class="mt-6 flex flex-wrap items-center gap-3">
-                @if($book->stock > 0)
+            @if($book->stock > 0)
+                <form action="{{ route('cart.add', $book->id) }}" method="POST" class="mt-6 flex flex-wrap items-center gap-3">
+                    @csrf
                     <div class="inline-flex items-center border border-gray-300 bg-white">
                         <button type="button"
                                 id="qty-minus"
@@ -109,6 +122,7 @@
                             &minus;
                         </button>
                         <input type="number"
+                               name="qty"
                                id="qty-input"
                                value="1"
                                min="1"
@@ -121,23 +135,27 @@
                         </button>
                     </div>
 
-                    <button type="button"
+                    <button type="submit"
                             class="h-10 px-6 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">
                         Tambah ke keranjang
                     </button>
 
-                    <button type="button"
+                    <button type="submit"
+                            name="buy_now"
+                            value="1"
                             class="h-10 px-6 bg-white border border-gray-400 hover:bg-gray-50 text-slate-800 text-sm font-medium transition">
                         Beli sekarang
                     </button>
-                @else
+                </form>
+            @else
+                <div class="mt-6">
                     <button type="button"
                             disabled
                             class="h-10 px-6 bg-gray-100 border border-gray-200 text-gray-400 text-sm font-medium cursor-not-allowed">
                         Stok habis
                     </button>
-                @endif
-            </div>
+                </div>
+            @endif
 
             {{-- Kotak Sinopsis --}}
             <div class="mt-6 border border-dashed border-gray-300 bg-white p-4 sm:p-5">

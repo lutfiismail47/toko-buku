@@ -7,6 +7,12 @@
     <div class="bg-white border border-gray-300 p-8">
         <h1 class="text-2xl font-bold text-slate-900 mb-6">Masuk</h1>
 
+        @if(session('error'))
+            <div class="mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <form action="{{ route('login.post') }}" method="POST" class="space-y-5">
             @csrf
 

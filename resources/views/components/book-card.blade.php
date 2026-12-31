@@ -32,10 +32,13 @@
         {{-- Tombol Keranjang / Stok Habis --}}
         <div class="pt-1">
             @if(($book['stock'] ?? 1) > 0)
-                <button type="button" 
-                        class="border border-gray-400 hover:bg-slate-900 hover:text-white hover:border-slate-900 text-slate-800 text-xs font-medium px-3 py-1.5 transition">
-                    + Keranjang
-                </button>
+                <form action="{{ route('cart.add', $book['id']) }}" method="POST">
+                    @csrf
+                    <button type="submit" 
+                            class="border border-gray-400 hover:bg-slate-900 hover:text-white hover:border-slate-900 text-slate-800 text-xs font-medium px-3 py-1.5 transition">
+                        + Keranjang
+                    </button>
+                </form>
             @else
                 <button type="button" 
                         disabled 

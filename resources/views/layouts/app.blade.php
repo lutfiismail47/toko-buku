@@ -28,9 +28,9 @@
                        class="py-5 border-b-2 transition {{ request()->routeIs('catalog') ? 'border-slate-900 text-slate-900 font-semibold' : 'border-transparent text-gray-500 hover:text-slate-900' }}">
                         Katalog
                     </a>
-                    <a href="#" 
-                       class="py-5 border-b-2 border-transparent text-gray-500 hover:text-slate-900 transition">
-                        Kontak &amp; Tentang
+                    <a href="{{ route('about') }}"
+                        class="{{ request()->routeIs('about') ? 'border-b-2 border-slate-900 font-semibold text-slate-900' : 'text-gray-600 hover:text-slate-900' }} pb-1">
+                        Kontak & Tentang
                     </a>
                 </nav>
             </div>

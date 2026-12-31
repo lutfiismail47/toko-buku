@@ -20,6 +20,18 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [BookController::class, 'index'])->name('catalog');
 Route::get('/buku/{book}', [BookController::class, 'show'])->name('books.show');
 
+// Kontak & Tentang
+Route::view('/tentang', 'about')->name('about');
+Route::post('/kontak', function (Request $request) {
+    $request->validate([
+        'name' => 'required|string|max:100',
+        'email' => 'required|email|max:150',
+        'message' => 'required|string|max:1000',
+    ]);
+
+    return back()->with('success', 'Pesan Anda berhasil dikirim. Terima kasih telah menghubungi Pustaka Ilmu!');
+})->name('contact.send');
+
 // Keranjang
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
 Route::post('/keranjang/tambah/{book}', [CartController::class, 'add'])->name('cart.add');
