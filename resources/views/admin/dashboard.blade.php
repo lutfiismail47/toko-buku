@@ -42,13 +42,21 @@
                 </thead>
                 <tbody class="divide-y divide-gray-200">
                     @forelse($recentOrders as $order)
+                        @php
+                            $statusClass = match(strtolower($order->status)) {
+                                'completed', 'selesai', 'paid' => 'border-emerald-400 bg-emerald-50 text-emerald-700',
+                                'processing', 'diproses', 'shipped', 'dikirim' => 'border-blue-400 bg-blue-50 text-blue-700',
+                                'cancelled', 'batal' => 'border-red-400 bg-red-50 text-red-700',
+                                default => 'border-amber-400 bg-amber-50 text-amber-700',
+                            };
+                        @endphp
                         <tr>
                             <td class="px-4 py-3 font-medium">{{ $order->order_number }}</td>
-                            <td class="px-4 py-3">{{ $order->user->name }}</td>
+                            <td class="px-4 py-3">{{ $order->user->name ?? $order->recipient_name }}</td>
                             <td class="px-4 py-3 text-right">Rp {{ number_format($order->total, 0, ',', '.') }}</td>
                             <td class="px-4 py-3 text-center">
-                                <span class="inline-block px-2.5 py-0.5 text-xs border border-amber-400 bg-amber-50 text-amber-700">
-                                    {{ $order->status }}
+                                <span class="inline-block px-2.5 py-0.5 text-xs border {{ $statusClass }}">
+                                    {{ ucfirst($order->status) }}
                                 </span>
                             </td>
                         </tr>
