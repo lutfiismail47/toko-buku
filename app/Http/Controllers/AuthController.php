@@ -25,15 +25,25 @@ class AuthController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-       if (Auth::attempt($credentials)) {
-    $request->session()->regenerate();
+        if (Auth::attempt($credentials)) {
+            if (!Auth::user()->is_active) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
 
-    if (Auth::user()->role === 'admin') {
-        return redirect()->route('admin.dashboard');
-    }
+                return back()->withErrors([
+                    'email' => 'Akun Anda sedang dinonaktifkan oleh admin.',
+                ])->onlyInput('email');
+            }
 
-    return redirect()->intended(route('home'));
-}
+            $request->session()->regenerate();
+
+            if (Auth::user()->role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->intended(route('home'));
+        }
 
         return back()->withErrors([
             'email' => 'Email atau kata sandi salah.',
